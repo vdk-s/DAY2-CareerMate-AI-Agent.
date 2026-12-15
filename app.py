@@ -134,6 +134,41 @@ if filtered_jobs.empty:
 else:
     st.dataframe(filtered_jobs, hide_index=True)
 
+question_col, roadmap_col = st.columns(2)
+
+with question_col:
+    if st.button("Generate interview questions"):
+        target_level = (
+            "experience level not specified"
+            if experience_filter == "Any experience"
+            else experience_filter
+        )
+        with st.spinner("Generating practice questions..."):
+            try:
+                response = career_model.invoke(f"""
+                Generate 10 practice interview questions for a candidate applying
+                for {preferred_role} ({target_level}). Include technical,
+                programming, scenario-based, and HR categories. Do not claim these
+                are actual employer questions.
+                """)
+                st.markdown(message_text(response.content))
+            except Exception as error:
+                st.error(f"Could not generate interview questions: {error}")
+
+with roadmap_col:
+    if st.button("Prepare a 30-day learning roadmap"):
+        with st.spinner("Preparing your learning roadmap..."):
+            try:
+                response = career_model.invoke(f"""
+                Current skills: {skills.strip() or 'Not provided'}
+                Target role: {preferred_role}
+                Create a practical 30-day learning roadmap with weekly topics,
+                practice tasks, one portfolio project, and interview preparation.
+                """)
+                st.markdown(message_text(response.content))
+            except Exception as error:
+                st.error(f"Could not prepare the learning roadmap: {error}")
+
 resume_file = st.file_uploader("Upload a text-based PDF resume", type=["pdf"])
 
 if st.button("Analyze my career", type="primary"):
